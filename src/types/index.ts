@@ -47,6 +47,7 @@ export interface CreateProductRequest {
 }
 
 export interface UpdateProductRequest {
+  id: string;
   name?: string;
   description?: string;
   price?: number;
@@ -115,7 +116,7 @@ export interface ApiError {
   message: string;
   status: number;
   code?: string;
-  details?: Record<string, any>;
+  details?: Record<string, unknown>;
 }
 
 // Search and Filter types
@@ -163,6 +164,8 @@ export interface InputProps extends BaseComponentProps {
   error?: string;
   disabled?: boolean;
   required?: boolean;
+  id?: string;
+  name?: string;
 }
 
 export interface SelectProps extends BaseComponentProps {

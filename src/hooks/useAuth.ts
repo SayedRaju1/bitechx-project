@@ -36,10 +36,12 @@ export function useAuth() {
         const result = await loginMutation({ email }).unwrap();
         dispatch(loginSuccess(result));
         return { success: true };
-      } catch (error: any) {
-        const errorMessage = error?.data?.message || "Login failed";
+      } catch (error: unknown) {
+        const errorMessage =
+          (error as { data?: { message?: string } })?.data?.message ||
+          "Login failed";
         dispatch(loginFailure(errorMessage));
-        return { success: false, error: errorMessage };
+        return { success: false, error: errorMessage as string };
       }
     },
     [isClient, dispatch, loginMutation]

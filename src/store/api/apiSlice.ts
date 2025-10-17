@@ -25,7 +25,7 @@ const baseQuery = fetchBaseQuery({
     const token = (getState() as RootState).auth.token;
 
     if (token) {
-      headers.set("authorization", `Bearer ${token}`);
+      headers.set("Authorization", `Bearer ${token}`);
     }
 
     return headers;
@@ -33,8 +33,9 @@ const baseQuery = fetchBaseQuery({
 });
 
 // Base query with authentication
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const baseQueryWithAuth = async (args: any, api: any, extraOptions: any) => {
-  let result = await baseQuery(args, api, extraOptions);
+  const result = await baseQuery(args, api, extraOptions);
 
   if (result.error && result.error.status === 401) {
     // Token expired, logout user
@@ -63,11 +64,13 @@ export const apiSlice = createApi({
       query: (filters) => {
         const params = new URLSearchParams();
 
-        if (filters.offset) params.append("offset", filters.offset.toString());
-        if (filters.limit) params.append("limit", filters.limit.toString());
+        // Always include offset and limit, even if 0
+        params.append("offset", (filters.offset || 0).toString());
+        params.append("limit", (filters.limit || 12).toString());
         if (filters.categoryId) params.append("categoryId", filters.categoryId);
 
-        return `${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}?${params.toString()}`;
+        const queryString = params.toString();
+        return `${API_CONFIG.ENDPOINTS.PRODUCTS.LIST}?${queryString}`;
       },
       providesTags: (result) =>
         result

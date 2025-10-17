@@ -4,6 +4,7 @@
 
 import { Metadata } from "next";
 import { ClientProtectedRoute } from "@/components/auth";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Create Product - Product Management App",
@@ -17,9 +18,9 @@ export default function CreateProductPage() {
         <div className="container mx-auto px-4 py-8">
           <div className="mb-6">
             <nav className="text-sm text-primary/60 mb-4">
-              <a href="/products" className="hover:text-primary">
+              <Link href="/products" className="hover:text-primary">
                 Products
-              </a>
+              </Link>
               <span className="mx-2">/</span>
               <span className="text-primary">New</span>
             </nav>

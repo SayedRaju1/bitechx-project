@@ -4,6 +4,7 @@
 
 import { Metadata } from "next";
 import { ClientProtectedRoute } from "@/components/auth";
+import Link from "next/link";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -29,9 +30,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <div className="container mx-auto px-4 py-8">
           <div className="mb-6">
             <nav className="text-sm text-primary/60 mb-4">
-              <a href="/products" className="hover:text-primary">
+              <Link href="/products" className="hover:text-primary">
                 Products
-              </a>
+              </Link>
               <span className="mx-2">/</span>
               <span className="text-primary">{slug}</span>
             </nav>

@@ -3,7 +3,9 @@
  */
 
 import { Metadata } from "next";
-import { ClientProtectedRoute } from "@/components/auth";
+import { Suspense } from "react";
+import { ProductsPageClient } from "./ProductsPageClient";
+import { LoadingSpinner } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Products - Product Management App",
@@ -12,28 +14,17 @@ export const metadata: Metadata = {
 
 export default function ProductsPage() {
   return (
-    <ClientProtectedRoute>
-      <div className="min-h-screen bg-light">
-        <div className="container mx-auto px-4 py-8">
-          <div className="flex justify-between items-center mb-8">
-            <div>
-              <h1 className="text-3xl font-bold text-primary">Products</h1>
-              <p className="text-primary/60 mt-2">
-                Manage your product inventory
-              </p>
-            </div>
-            <button className="bg-accent-1 text-light px-6 py-3 rounded-lg font-medium hover:bg-accent-1/90 transition-colors">
-              Create Product
-            </button>
-          </div>
-
-          <div className="bg-light border border-primary/10 rounded-lg p-8 shadow-sm">
-            <p className="text-center text-primary/80">
-              Products listing will be implemented here
-            </p>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-light flex items-center justify-center">
+          <div className="text-center">
+            <LoadingSpinner size="lg" variant="primary" />
+            <p className="mt-4 text-primary/60">Loading products...</p>
           </div>
         </div>
-      </div>
-    </ClientProtectedRoute>
+      }
+    >
+      <ProductsPageClient />
+    </Suspense>
   );
 }

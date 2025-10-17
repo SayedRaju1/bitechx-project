@@ -35,7 +35,7 @@ export function LoginForm({ onSuccess, className }: LoginFormProps) {
   const {
     register,
     handleSubmit,
-    formState: { errors, isValid, isDirty },
+    formState: { errors, isValid },
     reset,
     watch,
   } = useForm<LoginFormData>({
