@@ -1,26 +1,111 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Custom Color Palette */
+  --primary: #0d1821; /* Dark backgrounds, text */
+  --light: #eff1f3; /* Backgrounds, cards */
+  --accent-1: #4e6e5d; /* Buttons, links */
+  --accent-2: #ad8a64; /* Secondary actions */
+  --accent-3: #a44a3f; /* Delete, errors */
+
+  /* Default theme colors */
+  --background: var(--light);
+  --foreground: var(--primary);
 }
 
 @theme inline {
+  /* Custom color palette */
+  --color-primary: var(--primary);
+  --color-light: var(--light);
+  --color-accent-1: var(--accent-1);
+  --color-accent-2: var(--accent-2);
+  --color-accent-3: var(--accent-3);
+
+  /* Default theme colors */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+
+  /* Typography */
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--primary);
+    --foreground: var(--light);
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  min-height: 100vh;
+}
+
+/* Custom utility classes for the color palette */
+.text-primary {
+  color: var(--primary);
+}
+.text-light {
+  color: var(--light);
+}
+.text-accent-1 {
+  color: var(--accent-1);
+}
+.text-accent-2 {
+  color: var(--accent-2);
+}
+.text-accent-3 {
+  color: var(--accent-3);
+}
+
+.bg-primary {
+  background-color: var(--primary);
+}
+.bg-light {
+  background-color: var(--light);
+}
+.bg-accent-1 {
+  background-color: var(--accent-1);
+}
+.bg-accent-2 {
+  background-color: var(--accent-2);
+}
+.bg-accent-3 {
+  background-color: var(--accent-3);
+}
+
+.border-primary {
+  border-color: var(--primary);
+}
+.border-light {
+  border-color: var(--light);
+}
+.border-accent-1 {
+  border-color: var(--accent-1);
+}
+.border-accent-2 {
+  border-color: var(--accent-2);
+}
+.border-accent-3 {
+  border-color: var(--accent-3);
+}
+
+/* Hover states */
+.hover\:bg-accent-1:hover {
+  background-color: var(--accent-1);
+}
+.hover\:bg-accent-2:hover {
+  background-color: var(--accent-2);
+}
+.hover\:bg-accent-3:hover {
+  background-color: var(--accent-3);
+}
+.hover\:text-light:hover {
+  color: var(--light);
+}
+.hover\:text-primary:hover {
+  color: var(--primary);
 }
