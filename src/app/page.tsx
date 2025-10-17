@@ -238,8 +238,8 @@ export default function Home() {
             </p>
             <div className="flex flex-wrap gap-4">
               <Link href="/login">
-                <Button variant="secondary" className="w-full sm:w-auto">
-                  Login Page
+                <Button variant="primary" className="w-full sm:w-auto">
+                  Try Login Form
                 </Button>
               </Link>
               <Link href="/products">

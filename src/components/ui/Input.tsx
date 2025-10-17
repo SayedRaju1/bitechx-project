@@ -12,8 +12,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       className,
       type = "text",
       placeholder,
-      value,
-      onChange,
       error,
       disabled = false,
       required = false,
@@ -26,8 +24,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           type={type}
           placeholder={placeholder}
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
           disabled={disabled}
           required={required}
           className={cn(

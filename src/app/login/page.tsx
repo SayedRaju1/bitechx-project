@@ -3,6 +3,7 @@
  */
 
 import { Metadata } from "next";
+import { LoginForm } from "@/components/auth";
 
 export const metadata: Metadata = {
   title: "Login - Product Management App",
@@ -23,9 +24,7 @@ export default function LoginPage() {
         </div>
 
         <div className="bg-light border border-primary/10 rounded-lg p-8 shadow-sm">
-          <p className="text-center text-primary/80">
-            Login form will be implemented here
-          </p>
+          <LoginForm />
         </div>
       </div>
     </div>
