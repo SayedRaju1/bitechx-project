@@ -13,16 +13,5 @@ interface ReduxProviderProps {
 }
 
 export function ReduxProvider({ children }: ReduxProviderProps) {
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  // Prevent hydration mismatch by only rendering on client
-  if (!isClient) {
-    return <div>{children}</div>;
-  }
-
   return <Provider store={store}>{children}</Provider>;
 }

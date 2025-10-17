@@ -124,28 +124,13 @@ export function LoginForm({ onSuccess, className }: LoginFormProps) {
           </ErrorMessage>
         )}
 
-        {/* Debug Info */}
-        <div className="text-xs text-primary/60 space-y-1">
-          <div>Email: {emailValue || "empty"}</div>
-          <div>Valid: {isValid ? "yes" : "no"}</div>
-          <div>Dirty: {isDirty ? "yes" : "no"}</div>
-          <div>
-            Errors:{" "}
-            {Object.keys(errors).length > 0
-              ? Object.keys(errors)
-                  .map((key) => `${key}: ${errors[key]?.message || "error"}`)
-                  .join(", ")
-              : "none"}
-          </div>
-        </div>
-
         {/* Submit Button */}
         <Button
           type="submit"
           variant="primary"
           size="lg"
           className="w-full"
-          disabled={!emailValue || isSubmitting || isLoading}
+          disabled={!isValid || isSubmitting || isLoading}
           loading={isSubmitting || isLoading}
         >
           {isSubmitting || isLoading ? "Signing in..." : "Sign In"}

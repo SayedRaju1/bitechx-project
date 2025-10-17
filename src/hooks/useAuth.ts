@@ -2,6 +2,8 @@
  * Authentication Hook
  */
 
+"use client";
+
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "@/store";
 import {
@@ -12,15 +14,23 @@ import {
   clearError,
 } from "@/store/slices/authSlice";
 import { useLoginMutation } from "@/store/api/apiSlice";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export function useAuth() {
+  const [isClient, setIsClient] = useState(false);
   const dispatch = useDispatch();
   const auth = useSelector((state: RootState) => state.auth);
   const [loginMutation, { isLoading: isLoginLoading }] = useLoginMutation();
 
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   const login = useCallback(
     async (email: string) => {
+      if (!isClient) {
+        return { success: false, error: "Not available during SSR" };
+      }
       try {
         dispatch(loginStart());
         const result = await loginMutation({ email }).unwrap();
@@ -32,16 +42,32 @@ export function useAuth() {
         return { success: false, error: errorMessage };
       }
     },
-    [dispatch, loginMutation]
+    [isClient, dispatch, loginMutation]
   );
 
   const handleLogout = useCallback(() => {
+    if (!isClient) return;
     dispatch(logout());
-  }, [dispatch]);
+  }, [isClient, dispatch]);
 
   const clearAuthError = useCallback(() => {
+    if (!isClient) return;
     dispatch(clearError());
-  }, [dispatch]);
+  }, [isClient, dispatch]);
+
+  // Return appropriate values based on client state
+  if (!isClient) {
+    return {
+      token: null,
+      isAuthenticated: false,
+      isLoading: false,
+      error: null,
+      login,
+      logout: handleLogout,
+      clearError: clearAuthError,
+      isLoginLoading: false,
+    };
+  }
 
   return {
     ...auth,
