@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ClientProtectedRoute } from "@/components/auth";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/contexts/ToastContext";
 import {
   ProductCard,
   SearchBar,
@@ -35,6 +36,7 @@ export function ProductsPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isAuthenticated, token } = useAuth();
+  const { showSuccess, showError } = useToast();
 
   // URL state
   const page = parseInt(searchParams.get("page") || "1");
@@ -67,9 +69,16 @@ export function ProductsPageClient() {
     }
   );
 
-  // Debug error logging
+  // Handle products error
   if (productsError) {
     console.error("Products API Error:", productsError);
+    const errorMessage =
+      productsError && "data" in productsError
+        ? (productsError.data as { message?: string })?.message ||
+          "Unknown error"
+        : "Failed to load products";
+
+    showError("Failed to Load Products", errorMessage);
   }
 
   const { data: categories = [], isLoading: isLoadingCategories } =
@@ -92,9 +101,25 @@ export function ProductsPageClient() {
     try {
       await deleteProduct(productId).unwrap();
       setDeleteModal({ isOpen: false, product: null });
+
+      // Show success message
+      const deletedProduct = products.find((p) => p.id === productId);
+      showSuccess(
+        "Product Deleted",
+        `"${deletedProduct?.name || "Product"}" has been successfully deleted.`
+      );
+
       refetchProducts();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to delete product:", error);
+
+      // Show error message with specific error details
+      const errorMessage =
+        error?.data?.message ||
+        error?.message ||
+        "An unexpected error occurred while deleting the product.";
+
+      showError("Delete Failed", errorMessage);
     }
   };
 

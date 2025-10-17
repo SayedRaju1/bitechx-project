@@ -73,7 +73,10 @@ export function ProductCard({
     <Card
       className={`group hover:shadow-lg transition-all duration-200 ${className}`}
     >
-      <div className="relative aspect-square overflow-hidden rounded-t-lg">
+      <div
+        className="relative aspect-square overflow-hidden rounded-t-lg cursor-pointer"
+        onClick={handleView}
+      >
         {shouldShowImage ? (
           <Image
             src={validImageUrl!}
@@ -118,16 +121,6 @@ export function ProductCard({
       </CardContent>
 
       <CardFooter className="p-4 pt-0 flex gap-2">
-        <Button
-          variant="primary"
-          size="sm"
-          className="flex-1"
-          onClick={handleView}
-          disabled={isDeleting}
-        >
-          View
-        </Button>
-
         <Button
           variant="outline"
           size="sm"
