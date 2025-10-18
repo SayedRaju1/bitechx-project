@@ -8,6 +8,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useRouter } from "next/navigation";
 import { Button, Input, ErrorMessage } from "@/components/ui";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,7 @@ interface LoginFormProps {
 
 export function LoginForm({ onSuccess, className }: LoginFormProps) {
   const [isMounted, setIsMounted] = useState(false);
+  const router = useRouter();
   const { login, isLoading, error, clearError } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -83,6 +85,8 @@ export function LoginForm({ onSuccess, className }: LoginFormProps) {
       if (result.success) {
         reset(); // Clear form on success
         onSuccess?.(); // Call success callback
+        // Redirect to products page after successful login
+        router.push("/products");
       }
     } catch (error) {
       console.error("Login error:", error);
