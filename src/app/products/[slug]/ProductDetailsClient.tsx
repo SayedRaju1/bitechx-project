@@ -73,13 +73,13 @@ export function ProductDetailsClient({ slug }: ProductDetailsClientProps) {
 
         // Navigate back to products page
         router.push("/products");
-      } catch (error: any) {
+      } catch (error: unknown) {
         console.error("Failed to delete product:", error);
 
         // Show error message with specific error details
         const errorMessage =
-          error?.data?.message ||
-          error?.message ||
+          (error as { data?: { message?: string } })?.data?.message ||
+          (error as { message?: string })?.message ||
           "An unexpected error occurred while deleting the product.";
 
         showError("Delete Failed", errorMessage);
@@ -145,7 +145,8 @@ export function ProductDetailsClient({ slug }: ProductDetailsClientProps) {
             Product Not Found
           </h1>
           <p className="text-primary/60 mb-6">
-            The product you're looking for doesn't exist or has been removed.
+            The product you&apos;re looking for doesn&apos;t exist or has been
+            removed.
           </p>
           <Button variant="primary" onClick={() => router.push("/products")}>
             Back to Products

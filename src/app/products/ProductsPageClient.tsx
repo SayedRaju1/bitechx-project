@@ -26,6 +26,7 @@ import {
   useGetProductsQuery,
   useGetCategoriesQuery,
   useDeleteProductMutation,
+  useSearchProductsQuery,
 } from "@/store/api/apiSlice";
 import { Product } from "@/types";
 
@@ -34,7 +35,7 @@ const ITEMS_PER_PAGE = 12;
 export function ProductsPageClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated, token } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { showSuccess, showError } = useToast();
 
   // URL state
@@ -53,9 +54,9 @@ export function ProductsPageClient() {
 
   // API calls - only make when authenticated
   const {
-    data: products = [],
-    isLoading: isLoadingProducts,
-    error: productsError,
+    data: regularProducts = [],
+    isLoading: isLoadingRegularProducts,
+    error: regularProductsError,
     refetch: refetchProducts,
   } = useGetProductsQuery(
     {
@@ -64,9 +65,46 @@ export function ProductsPageClient() {
       categoryId: categoryFilter || undefined,
     },
     {
-      skip: !isAuthenticated, // Skip API call if not authenticated
+      skip: !isAuthenticated, // Only skip if not authenticated
     }
   );
+
+  const {
+    data: searchResults = [],
+    isLoading: isLoadingSearchResults,
+    error: searchError,
+  } = useSearchProductsQuery(
+    { searchedText: searchQuery },
+    {
+      skip: !isAuthenticated || !searchQuery || searchQuery.trim() === "", // Skip if not authenticated, no search query, or empty search
+    }
+  );
+
+  // Use search results if searching, otherwise use regular products
+  const isSearching = searchQuery && searchQuery.trim() !== "";
+  const products = isSearching ? searchResults : regularProducts;
+  const isLoadingProducts = isSearching
+    ? isLoadingSearchResults
+    : isLoadingRegularProducts;
+  const productsError = isSearching ? searchError : regularProductsError;
+
+  // Clear category filter when searching
+  useEffect(() => {
+    console.log(
+      "Clear category effect - isSearching:",
+      isSearching,
+      "categoryFilter:",
+      categoryFilter
+    );
+    if (isSearching && categoryFilter) {
+      console.log("Clearing category filter because searching");
+      const params = new URLSearchParams(searchParams);
+      params.delete("category");
+      params.delete("page");
+      const newUrl = params.toString() ? `?${params.toString()}` : "";
+      router.push(newUrl, { scroll: false });
+    }
+  }, [isSearching, searchParams, router]);
 
   // Handle products error
   if (productsError) {
@@ -90,9 +128,9 @@ export function ProductsPageClient() {
 
   const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
 
-  // Pagination logic
-  const hasNext = products.length === ITEMS_PER_PAGE;
-  const hasPrev = page > 1;
+  // Pagination logic - only show pagination for regular products, not search results
+  const hasNext = !isSearching && products.length === ITEMS_PER_PAGE;
+  const hasPrev = !isSearching && page > 1;
 
   // Navigation functions
   const handleFirstPage = () => {
@@ -132,13 +170,13 @@ export function ProductsPageClient() {
 
       // Refetch products to update the list
       refetchProducts();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to delete product:", error);
 
       // Show error message with specific error details
       const errorMessage =
-        error?.data?.message ||
-        error?.message ||
+        (error as { data?: { message?: string } })?.data?.message ||
+        (error as { message?: string })?.message ||
         "An unexpected error occurred while deleting the product.";
 
       showError("Delete Failed", errorMessage);
@@ -294,39 +332,57 @@ export function ProductsPageClient() {
                     ))}
                   </div>
 
-                  {/* Pagination */}
-                  <div className="flex justify-center items-center gap-4 py-8">
-                    <Button
-                      variant="outline"
-                      onClick={handleFirstPage}
-                      disabled={!hasPrev}
-                      className="px-4 py-2"
-                    >
-                      First
-                    </Button>
+                  {/* Pagination - only show for regular products, not search results */}
+                  {!isSearching && (
+                    <div className="flex justify-center items-center gap-4 py-8">
+                      <Button
+                        variant="outline"
+                        onClick={handleFirstPage}
+                        disabled={!hasPrev}
+                        className="px-4 py-2"
+                      >
+                        First
+                      </Button>
 
-                    <Button
-                      variant="outline"
-                      onClick={handlePrevPage}
-                      disabled={!hasPrev}
-                      className="px-4 py-2"
-                    >
-                      Previous
-                    </Button>
+                      <Button
+                        variant="outline"
+                        onClick={handlePrevPage}
+                        disabled={!hasPrev}
+                        className="px-4 py-2"
+                      >
+                        Previous
+                      </Button>
 
-                    <span className="text-primary/60 px-4 py-2">
-                      Page {page}
-                    </span>
+                      <span className="text-primary/60 px-4 py-2">
+                        Page {page}
+                      </span>
 
-                    <Button
-                      variant="outline"
-                      onClick={handleNextPage}
-                      disabled={!hasNext}
-                      className="px-4 py-2"
-                    >
-                      Next
-                    </Button>
-                  </div>
+                      <Button
+                        variant="outline"
+                        onClick={handleNextPage}
+                        disabled={!hasNext}
+                        className="px-4 py-2"
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* Search results info */}
+                  {isSearching && (
+                    <div className="flex justify-center py-8">
+                      <div className="text-center">
+                        <p className="text-primary/60 text-lg">
+                          Found {products.length} product
+                          {products.length !== 1 ? "s" : ""} for &quot;
+                          {searchQuery}&quot;
+                        </p>
+                        <p className="text-primary/40 text-sm mt-2">
+                          Clear search to see all products
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </>
               )}
             </div>

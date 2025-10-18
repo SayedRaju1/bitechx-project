@@ -26,35 +26,81 @@ export function CategorySelect({
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  console.log(
+    "CategorySelect render - selectedCategoryId prop:",
+    selectedCategoryId
+  );
+  console.log(
+    "CategorySelect render - URL category:",
+    searchParams.get("category")
+  );
+
   const selectedCategory = categories.find(
     (cat) => cat.id === selectedCategoryId
   );
 
   const handleCategorySelect = (categoryId: string) => {
+    console.log(
+      "CategorySelect - handleCategorySelect called with:",
+      categoryId
+    );
+    console.log(
+      "CategorySelect - current selectedCategoryId:",
+      selectedCategoryId
+    );
+    console.log("CategorySelect - current URL:", window.location.href);
+
     const params = new URLSearchParams(searchParams);
 
     if (categoryId === selectedCategoryId) {
       // Remove filter if same category is selected
       params.delete("category");
+      console.log(
+        "CategorySelect - removing category filter (same category selected)"
+      );
     } else {
       params.set("category", categoryId);
+      console.log("CategorySelect - setting category filter to:", categoryId);
     }
 
     // Reset to first page when filtering
     params.delete("page");
 
     const newUrl = params.toString() ? `?${params.toString()}` : "";
-    router.push(newUrl);
+    console.log("CategorySelect - pushing new URL:", newUrl);
+
+    // Use window.history.replaceState for immediate URL update
+    window.history.replaceState(
+      null,
+      "",
+      newUrl === "" ? window.location.pathname : newUrl
+    );
+    // Also use router.replace for consistency
+    router.replace(newUrl === "" ? window.location.pathname : newUrl);
+
     setIsOpen(false);
   };
 
   const handleClearFilter = () => {
+    console.log("CategorySelect - handleClearFilter called");
+    console.log("CategorySelect - current URL:", window.location.href);
+
     const params = new URLSearchParams(searchParams);
     params.delete("category");
     params.delete("page");
 
     const newUrl = params.toString() ? `?${params.toString()}` : "";
-    router.push(newUrl);
+    console.log("CategorySelect - clearing filter, new URL:", newUrl);
+
+    // Use window.history.replaceState for immediate URL update
+    window.history.replaceState(
+      null,
+      "",
+      newUrl === "" ? window.location.pathname : newUrl
+    );
+    // Also use router.replace for consistency
+    router.replace(newUrl === "" ? window.location.pathname : newUrl);
+
     setIsOpen(false);
   };
 

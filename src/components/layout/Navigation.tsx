@@ -52,7 +52,7 @@ export function Navigation({ className }: NavigationProps) {
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="flex items-center space-x-1 border-light text-light hover:bg-light hover:text-primary"
+              className="flex items-center space-x-1 border-light bg-transparent text-light hover:bg-light hover:text-primary"
             >
               <LogOut className="h-4 w-4" />
               <span>Logout</span>

@@ -7,12 +7,7 @@
 import { useGetProductBySlugQuery } from "@/store/api/apiSlice";
 import { useAuth } from "@/hooks";
 import { ProductForm } from "@/components/products/ProductForm";
-import {
-  LoadingSpinner,
-  ErrorMessage,
-  Card,
-  CardContent,
-} from "@/components/ui";
+import { LoadingSpinner, ErrorMessage } from "@/components/ui";
 import { useRouter } from "next/navigation";
 
 interface EditProductClientProps {
@@ -80,7 +75,8 @@ export function EditProductClient({ slug }: EditProductClientProps) {
             Product Not Found
           </h1>
           <p className="text-primary/60 mb-6">
-            The product you're trying to edit doesn't exist or has been removed.
+            The product you&apos;re trying to edit doesn&apos;t exist or has
+            been removed.
           </p>
           <button
             onClick={() => router.push("/products")}

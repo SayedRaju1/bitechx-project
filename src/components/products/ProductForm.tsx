@@ -36,7 +36,7 @@ const productSchema = z.object({
     .string()
     .min(1, "Description is required")
     .max(500, "Description must be less than 500 characters"),
-  price: z.coerce.number().min(0.01, "Price must be greater than 0"),
+  price: z.number().min(0.01, "Price must be greater than 0"),
   categoryId: z.string().min(1, "Category is required"),
   images: z
     .array(z.string().url("Must be a valid URL"))
@@ -151,6 +151,7 @@ export function ProductForm({ product, mode }: ProductFormProps) {
         router.push(`/products/${result.slug}`);
       } else if (mode === "edit" && product) {
         const updateData: UpdateProductRequest = {
+          id: product.id,
           name: data.name,
           description: data.description,
           price: data.price,
@@ -158,10 +159,7 @@ export function ProductForm({ product, mode }: ProductFormProps) {
           images: data.images,
         };
 
-        const result = await updateProduct({
-          id: product.id,
-          ...updateData,
-        }).unwrap();
+        const result = await updateProduct(updateData).unwrap();
 
         showSuccess(
           "Product Updated",
@@ -170,12 +168,12 @@ export function ProductForm({ product, mode }: ProductFormProps) {
 
         router.push(`/products/${result.slug}`);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Failed to save product:", error);
 
       const errorMessage =
-        error?.data?.message ||
-        error?.message ||
+        (error as { data?: { message?: string } })?.data?.message ||
+        (error as { message?: string })?.message ||
         `An unexpected error occurred while ${
           mode === "create" ? "creating" : "updating"
         } the product.`;
@@ -351,7 +349,7 @@ export function ProductForm({ product, mode }: ProductFormProps) {
 
                     {newImageUrl.trim() && isValidUrl(newImageUrl) && (
                       <p className="text-sm text-accent-1">
-                        ✓ Valid URL - Click "Add Image" to add it
+                        ✓ Valid URL - Click &quot;Add Image&quot; to add it
                       </p>
                     )}
 
