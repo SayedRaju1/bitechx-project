@@ -4,7 +4,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ClientProtectedRoute } from "@/components/auth";
 import { useAuth } from "@/hooks/useAuth";
@@ -12,7 +12,6 @@ import { useToast } from "@/contexts/ToastContext";
 import {
   ProductCard,
   SearchBar,
-  Pagination,
   DeleteProductModal,
   CategorySelect,
 } from "@/components/products";
@@ -39,18 +38,21 @@ export function ProductsPageClient() {
   const { showSuccess, showError } = useToast();
 
   // URL state
-  const page = parseInt(searchParams.get("page") || "1");
   const searchQuery = searchParams.get("q") || "";
   const categoryFilter = searchParams.get("category") || "";
 
-  // Local state
+  // Local state for load more functionality
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [deleteModal, setDeleteModal] = useState<{
     isOpen: boolean;
     product: Product | null;
   }>({ isOpen: false, product: null });
 
   // Calculate offset - API expects 0-based offset
-  const offset = Math.max(0, (page - 1) * ITEMS_PER_PAGE);
+  const offset = Math.max(0, (currentPage - 1) * ITEMS_PER_PAGE);
 
   // API calls - only make when authenticated
   const {
@@ -91,10 +93,48 @@ export function ProductsPageClient() {
 
   const [deleteProduct, { isLoading: isDeleting }] = useDeleteProductMutation();
 
-  // Calculate pagination
-  const totalPages = Math.ceil((products.length || 0) / ITEMS_PER_PAGE);
-  const hasNext = page < totalPages;
-  const hasPrev = page > 1;
+  // Effect to handle new products from API
+  useEffect(() => {
+    if (products.length > 0) {
+      if (currentPage === 1) {
+        // First page - replace all products
+        setAllProducts(products);
+      } else {
+        // Subsequent pages - append to existing products, ensuring uniqueness
+        setAllProducts((prev) => {
+          // Use Map for better performance and guaranteed uniqueness
+          const productMap = new Map(prev.map((p) => [p.id, p]));
+
+          // Add new products, overwriting any duplicates
+          products.forEach((product) => {
+            productMap.set(product.id, product);
+          });
+
+          const uniqueProducts = Array.from(productMap.values());
+          return uniqueProducts;
+        });
+      }
+
+      // Check if we got fewer items than requested (no more pages)
+      setHasMore(products.length === ITEMS_PER_PAGE);
+      setIsLoadingMore(false);
+    }
+  }, [products, currentPage, offset]);
+
+  // Effect to reset when search or filter changes
+  useEffect(() => {
+    setAllProducts([]);
+    setCurrentPage(1);
+    setHasMore(true);
+  }, [searchQuery, categoryFilter]);
+
+  // Load more function
+  const handleLoadMore = () => {
+    if (hasMore && !isLoadingMore && !isLoadingProducts) {
+      setIsLoadingMore(true);
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
 
   // Handle product deletion
   const handleDeleteProduct = async (productId: string) => {
@@ -103,13 +143,14 @@ export function ProductsPageClient() {
       setDeleteModal({ isOpen: false, product: null });
 
       // Show success message
-      const deletedProduct = products.find((p) => p.id === productId);
+      const deletedProduct = allProducts.find((p) => p.id === productId);
       showSuccess(
         "Product Deleted",
         `"${deletedProduct?.name || "Product"}" has been successfully deleted.`
       );
 
-      refetchProducts();
+      // Remove product from local state
+      setAllProducts((prev) => prev.filter((p) => p.id !== productId));
     } catch (error: any) {
       console.error("Failed to delete product:", error);
 
@@ -124,15 +165,17 @@ export function ProductsPageClient() {
   };
 
   const handleDeleteClick = (productId: string) => {
-    const product = products.find((p) => p.id === productId);
+    const product = allProducts.find((p) => p.id === productId);
     if (product) {
       setDeleteModal({ isOpen: true, product });
     }
   };
 
   const handleEditClick = (productId: string) => {
-    // For now, just log - will implement edit navigation later
-    console.log("Edit product:", productId);
+    const product = allProducts.find((p) => p.id === productId);
+    if (product) {
+      router.push(`/products/${product.slug}/edit`);
+    }
   };
 
   const handleCreateProduct = () => {
@@ -223,7 +266,7 @@ export function ProductsPageClient() {
                 Products
               </h2>
 
-              {products.length === 0 ? (
+              {allProducts.length === 0 ? (
                 <Card>
                   <CardContent className="p-12 text-center">
                     <div className="text-primary/60 mb-4">
@@ -259,9 +302,9 @@ export function ProductsPageClient() {
               ) : (
                 <>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-                    {products.map((product) => (
+                    {allProducts.map((product, index) => (
                       <ProductCard
-                        key={product.id}
+                        key={`${product.id}-${index}`}
                         product={product}
                         onDelete={handleDeleteClick}
                         onEdit={handleEditClick}
@@ -270,15 +313,38 @@ export function ProductsPageClient() {
                     ))}
                   </div>
 
-                  {/* Pagination */}
-                  {totalPages > 1 && (
-                    <div className="flex justify-center">
-                      <Pagination
-                        currentPage={page}
-                        totalPages={totalPages}
-                        hasNext={hasNext}
-                        hasPrev={hasPrev}
-                      />
+                  {/* Load More Button */}
+                  {hasMore && (
+                    <div className="flex justify-center py-8">
+                      <Button
+                        variant="outline"
+                        onClick={handleLoadMore}
+                        disabled={isLoadingMore || isLoadingProducts}
+                        className="min-w-[200px] h-12 transition-all duration-300 hover:scale-105"
+                      >
+                        {isLoadingMore ? (
+                          <div className="flex items-center gap-2">
+                            <LoadingSpinner size="sm" variant="primary" />
+                            <span>Loading more...</span>
+                          </div>
+                        ) : (
+                          "Load More Products"
+                        )}
+                      </Button>
+                    </div>
+                  )}
+
+                  {/* No more products message */}
+                  {!hasMore && allProducts.length > 0 && (
+                    <div className="flex justify-center py-8">
+                      <div className="text-center">
+                        <p className="text-primary/60 text-lg">
+                          You've reached the end! No more products to load.
+                        </p>
+                        <p className="text-primary/40 text-sm mt-2">
+                          Showing {allProducts.length} products
+                        </p>
+                      </div>
                     </div>
                   )}
                 </>
